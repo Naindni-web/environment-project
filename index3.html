@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>EcoScan - Smart Carbon Tracker</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/quagga/0.12.1/quagga.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      background: linear-gradient(to right, #a8e063, #56ab2f);
+      color: white;
+    }
+
+    h1 {
+      margin-top: 20px;
+      font-size: 32px;
+    }
+
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      border: none;
+      border-radius: 8px;
+      background: #1b5e20;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #2e7d32;
+    }
+
+    #scanner {
+      width: 300px;
+      margin: 20px auto;
+      border: 3px solid white;
+      border-radius: 10px;
+    }
+
+    #result {
+      font-size: 20px;
+      margin: 15px;
+      background: white;
+      color: black;
+      display: inline-block;
+      padding: 10px 20px;
+      border-radius: 10px;
+    }
+
+    table {
+      margin: auto;
+      margin-top: 20px;
+      border-collapse: collapse;
+      width: 80%;
+      background: white;
+      color: black;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th {
+      background: #2e7d32;
+      color: white;
+      padding: 10px;
+    }
+
+    td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+
+  </style>
+</head>
+
+<body>
+
+<h1>🌱 EcoScan - Carbon Emission Tracker</h1>
+
+<button onclick="startScanner()">📷 Scan with Camera</button>
+<button onclick="showAllProducts()">📊 Show All Products</button>
+
+<h2 id="result"></h2>
+
+<div id="scanner"></div>
+
+<table id="productTable">
+  <tr>
+    <th>Product</th>
+    <th>Barcode</th>
+    <th>Carbon (kg CO₂)</th>
+  </tr>
+</table>
+
+<script>
+
+// Expanded Product List
+let products = [
+  { name: "Milk", barcode: "890123", carbon: 1.2 },
+  { name: "Bread", barcode: "890456", carbon: 0.8 },
+  { name: "Rice", barcode: "890789", carbon: 2.5 },
+  { name: "Maggi Noodles", barcode: "890111", carbon: 1.5 },
+  { name: "Biscuits", barcode: "890222", carbon: 1.1 },
+  { name: "Chocolate", barcode: "890333", carbon: 2.0 },
+  { name: "Soft Drink", barcode: "890444", carbon: 2.8 },
+  { name: "Chips", barcode: "890555", carbon: 1.9 },
+  { name: "Cooking Oil", barcode: "890666", carbon: 3.2 },
+  { name: "Toothpaste", barcode: "890777", carbon: 0.6 },
+  { name: "Shampoo", barcode: "890888", carbon: 1.4 },
+  { name: "Soap", barcode: "890999", carbon: 0.7 }
+];
+
+// Camera Scanner
+function startScanner() {
+  Quagga.init({
+    inputStream: {
+      name: "Live",
+      type: "LiveStream",
+      target: document.querySelector('#scanner'),
+      constraints: { facingMode: "environment" }
+    },
+    decoder: {
+      readers: ["ean_reader", "code_128_reader"]
+    }
+  }, function(err) {
+    if (err) return;
+    Quagga.start();
+  });
+
+  Quagga.onDetected(function(data) {
+    let code = data.codeResult.code;
+    showResult(code);
+    Quagga.stop();
+  });
+}
+
+// Show result
+function showResult(code) {
+  let result = document.getElementById("result");
+
+  let found = products.find(p => p.barcode === code);
+
+  if (found) {
+    result.innerHTML =
+      "✅ " + found.name +
+      " → 🌍 " + found.carbon + " kg CO₂";
+  } else {
+    result.innerHTML = "❌ Product not found";
+  }
+}
+
+// Show all products in table
+function showAllProducts() {
+  let table = document.getElementById("productTable");
+
+  // Clear old rows
+  table.innerHTML = `
+    <tr>
+      <th>Product</th>
+      <th>Barcode</th>
+      <th>Carbon (kg CO₂)</th>
+    </tr>
+  `;
+
+  products.forEach(p => {
+    let row = table.insertRow();
+    row.insertCell(0).innerHTML = p.name;
+    row.insertCell(1).innerHTML = p.barcode;
+    row.insertCell(2).innerHTML = p.carbon;
+  });
+}
+
+// Auto demo
+window.onload = function() {
+  showResult("890123");
+};
+
+</script>
+
+</body>
+</html>
